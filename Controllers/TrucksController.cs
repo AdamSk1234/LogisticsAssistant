@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using LogisticsAssistant.Data;
 using LogisticsAssistant.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LogisticsAssistant.Controllers
 {
+    [Authorize]
     public class TrucksController : Controller
     {
         private readonly ApplicationDbContext _context;
