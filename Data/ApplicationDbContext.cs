@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using LogisticsAssistant.Models;
 
 namespace LogisticsAssistant.Data
 {
@@ -9,5 +10,7 @@ namespace LogisticsAssistant.Data
             : base(options)
         {
         }
+        public DbSet<Truck> Trucks { get; set; }
+        public DbSet<TripPlan> TripPlans { get; set; }
     }
 }

@@ -1,0 +1,43 @@
+﻿@model LogisticsAssistant.Models.Truck
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Truck</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Vmax" class="control-label"></label>
+                <input asp-for="Vmax" class="form-control" />
+                <span asp-validation-for="Vmax" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BreakTime" class="control-label"></label>
+                <input asp-for="BreakTime" class="form-control" />
+                <span asp-validation-for="BreakTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="RoadTime" class="control-label"></label>
+                <input asp-for="RoadTime" class="form-control" />
+                <span asp-validation-for="RoadTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
