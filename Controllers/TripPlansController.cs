@@ -78,6 +78,16 @@ namespace LogisticsAssistant.Controllers
                 startTripTimeToEndTime = startTripTimeToEndTime.AddHours(nonStopDrivingInHours);
                 startTripTimeToEndTime = startTripTimeToEndTime.AddMinutes(totalBreaksInMinutes);
                 tripPlan.TripEnd = startTripTimeToEndTime;
+
+                List<TripPlan> allSaveTrips = _context.TripPlans.ToList();
+                for (int i=0; i < allSaveTrips.Count; i++)
+                {
+                    if (allSaveTrips[i].TruckId == tripPlan.TruckId && allSaveTrips[i].TripStart < tripPlan.TripEnd && allSaveTrips[i].TripEnd > tripPlan.TripStart)
+                    {
+                        ModelState.AddModelError("truckId", "Nie można zaplanować tej podróży, ponieważ koliduje ona z inną podróżą dla tej samej ciężarówki.");
+                        return View(tripPlan);
+                    }
+                }
                 tripPlan.Created = DateTime.Now;
                 _context.Add(tripPlan);
                 await _context.SaveChangesAsync();
