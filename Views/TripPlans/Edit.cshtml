@@ -4,9 +4,8 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<h1>Edytuj przejazd</h1>
 
-<h4>TripPlan</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -14,44 +13,42 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
             <div class="form-group">
-                <label asp-for="TruckId" class="control-label"></label>
+                <label asp-for="TruckId" class="control-label">Numer ciężarówki:</label>
                 <input asp-for="TruckId" class="form-control" />
                 <span asp-validation-for="TruckId" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="TripStart" class="control-label"></label>
+                <label asp-for="TripStart" class="control-label">Data rozpoczęcia:</label>
                 <input asp-for="TripStart" class="form-control" />
                 <span asp-validation-for="TripStart" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="TripEnd" class="control-label"></label>
-                <input asp-for="TripEnd" class="form-control" />
+                <input asp-for="TripEnd" class="form-control" type="hidden" />
                 <span asp-validation-for="TripEnd" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Created" class="control-label"></label>
-                <input asp-for="Created" class="form-control" />
+                <input asp-for="Created" class="form-control" type="hidden" />
                 <span asp-validation-for="Created" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
+                <label asp-for="Description" class="control-label">Opis:</label>
                 <input asp-for="Description" class="form-control" />
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Distance" class="control-label"></label>
+                <label asp-for="Distance" class="control-label">Dystans:</label>
                 <input asp-for="Distance" class="form-control" />
                 <span asp-validation-for="Distance" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+                <input type="submit" value="Zapisz zmiany" class="btn btn-primary" />
             </div>
         </form>
     </div>
 </div>
 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index">Wróć do tabeli przejazdów</a>
 </div>
 
 @section Scripts {
