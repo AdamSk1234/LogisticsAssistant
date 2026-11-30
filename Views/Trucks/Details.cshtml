@@ -4,33 +4,27 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h1>Szczegóły:</h1>
 
 <div>
-    <h4>Truck</h4>
+    <h4>Ciężarówka @Model.Id</h4>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Vmax)
-        </dt>
+        <dt class = "col-sm-2">Prędkość maksymalna:</dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Vmax)
         </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BreakTime)
-        </dt>
+        <dt class = "col-sm-2">Czas przerwy:</dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.BreakTime)
         </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RoadTime)
-        </dt>
+        <dt class = "col-sm-2">Czas w drodze:</dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.RoadTime)
         </dd>
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edytuj ciężarówkę</a> |
+    <a asp-action="Index">Wróć do ciężarówek</a>
 </div>

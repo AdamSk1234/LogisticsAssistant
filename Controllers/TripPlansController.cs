@@ -60,7 +60,7 @@ namespace LogisticsAssistant.Controllers
         {
             if (ModelState.IsValid)
             {
-                var truck = await _context.Trucks.FindAsync(tripPlan.TruckId);
+                Truck truck = _context.Trucks.Find(tripPlan.TruckId);
                 if (truck == null) {
                     ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
                     return View(tripPlan);

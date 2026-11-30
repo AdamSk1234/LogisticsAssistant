@@ -4,9 +4,9 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<h1>Edytuj:</h1>
 
-<h4>Truck</h4>
+<h4>Ciężarówka @Model.Id</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -14,29 +14,29 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
             <div class="form-group">
-                <label asp-for="Vmax" class="control-label"></label>
+                <label asp-for="Vmax" class="control-label">Prędkość maksymalna:</label>
                 <input asp-for="Vmax" class="form-control" />
                 <span asp-validation-for="Vmax" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="BreakTime" class="control-label"></label>
+                <label asp-for="BreakTime" class="control-label">Czas przerwy w minutach:</label>
                 <input asp-for="BreakTime" class="form-control" />
                 <span asp-validation-for="BreakTime" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="RoadTime" class="control-label"></label>
+                <label asp-for="RoadTime" class="control-label">Czas w drodze w godzinach:</label>
                 <input asp-for="RoadTime" class="form-control" />
                 <span asp-validation-for="RoadTime" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+                <input type="submit" value="Zapisz zmiany" class="btn btn-primary" />
             </div>
         </form>
     </div>
 </div>
 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index">Wróć do ciężarówek</a>
 </div>
 
 @section Scripts {
