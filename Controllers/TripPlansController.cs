@@ -65,6 +65,11 @@ namespace LogisticsAssistant.Controllers
                     ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
                     return View(tripPlan);
                 }
+                if (tripPlan.Distance <= 0)
+                {
+                    ModelState.AddModelError("Distance", "Dystans musi być większy od zera.");
+                    return View(tripPlan);
+                }
                 double nonStopDrivingInHours = (double)tripPlan.Distance / truck.Vmax;
                 double howManyBreaks = nonStopDrivingInHours / truck.RoadTime;
                 int howManyBreaksInt = (int)howManyBreaks;
@@ -130,6 +135,11 @@ namespace LogisticsAssistant.Controllers
                 if (truck == null)
                 {
                     ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
+                    return View(tripPlan);
+                }
+                if (tripPlan.Distance <= 0)
+                {
+                    ModelState.AddModelError("Distance", "Dystans musi być większy od zera.");
                     return View(tripPlan);
                 }
                 double nonStopDrivingInHours = (double)tripPlan.Distance / truck.Vmax;
