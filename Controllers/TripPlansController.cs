@@ -126,6 +126,26 @@ namespace LogisticsAssistant.Controllers
 
             if (ModelState.IsValid)
             {
+                Truck truck = _context.Trucks.Find(tripPlan.TruckId);
+                if (truck == null)
+                {
+                    ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
+                    return View(tripPlan);
+                }
+                double nonStopDrivingInHours = (double)tripPlan.Distance / truck.Vmax;
+                double howManyBreaks = nonStopDrivingInHours / truck.RoadTime;
+                int howManyBreaksInt = (int)howManyBreaks;
+                if (howManyBreaks == howManyBreaksInt && howManyBreaksInt > 0)
+                {
+                    howManyBreaksInt -= 1;
+                }
+
+                double totalBreaksInMinutes = howManyBreaksInt * truck.BreakTime;
+                DateTime startTripTimeToEndTime = tripPlan.TripStart;
+                startTripTimeToEndTime = startTripTimeToEndTime.AddHours(nonStopDrivingInHours);
+                startTripTimeToEndTime = startTripTimeToEndTime.AddMinutes(totalBreaksInMinutes);
+                tripPlan.TripEnd = startTripTimeToEndTime;
+
                 List<TripPlan> allSaveTrips = _context.TripPlans.AsNoTracking().ToList();
                 for (int i = 0; i < allSaveTrips.Count; i++)
                 {
