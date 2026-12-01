@@ -60,6 +60,21 @@ namespace LogisticsAssistant.Controllers
         {
             if (ModelState.IsValid)
             {
+                if (truck.Vmax <= 0)
+                {
+                    ModelState.AddModelError("Vmax", "Maksymalna prędkość musi być większa od zera.");
+                    return View(truck);
+                }
+                if (truck.BreakTime <= 0)
+                {
+                    ModelState.AddModelError("BreakTime", "Czas przerwy musi być większy od zera.");
+                    return View(truck);
+                }
+                if (truck.RoadTime <= 0)
+                {
+                    ModelState.AddModelError("RoadTime", "Czas jazdy musi być większy od zera.");
+                    return View(truck);
+                }
                 _context.Add(truck);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -97,6 +112,21 @@ namespace LogisticsAssistant.Controllers
 
             if (ModelState.IsValid)
             {
+                if (truck.Vmax <= 0)
+                {
+                    ModelState.AddModelError("Vmax", "Maksymalna prędkość musi być większa od zera.");
+                    return View(truck);
+                }
+                if (truck.BreakTime <= 0)
+                {
+                    ModelState.AddModelError("BreakTime", "Czas przerwy musi być większy od zera.");
+                    return View(truck);
+                }
+                if (truck.RoadTime <= 0)
+                {
+                    ModelState.AddModelError("RoadTime", "Czas jazdy musi być większy od zera.");
+                    return View(truck);
+                }
                 try
                 {
                     _context.Update(truck);
