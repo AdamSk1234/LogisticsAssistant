@@ -126,6 +126,15 @@ namespace LogisticsAssistant.Controllers
 
             if (ModelState.IsValid)
             {
+                List<TripPlan> allSaveTrips = _context.TripPlans.AsNoTracking().ToList();
+                for (int i = 0; i < allSaveTrips.Count; i++)
+                {
+                    if (allSaveTrips[i].TruckId == tripPlan.TruckId && allSaveTrips[i].TripStart < tripPlan.TripEnd && allSaveTrips[i].TripEnd > tripPlan.TripStart && allSaveTrips[i].Id != tripPlan.Id)
+                    {
+                        ModelState.AddModelError("truckId", "Nie można zaplanować tej podróży, ponieważ koliduje ona z inną podróżą dla tej samej ciężarówki.");
+                        return View(tripPlan);
+                    }
+                }
                 try
                 {
                     _context.Update(tripPlan);
