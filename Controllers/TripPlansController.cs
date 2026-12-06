@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using LogisticsAssistant.Data;
 using LogisticsAssistant.Models;
 using Microsoft.AspNetCore.Authorization;
+using LogisticsAssistant.Services;
 
 namespace LogisticsAssistant.Controllers
 {
@@ -24,19 +20,17 @@ namespace LogisticsAssistant.Controllers
         // GET: TripPlans
         public async Task<IActionResult> Index()
         {
-            return View(await _context.TripPlans.ToListAsync());
+            TripGet tripGet = new TripGet(_context);
+            List<TripPlan> allTrips = await tripGet.GetAllTrips();
+            return View(allTrips);
         }
 
         // GET: TripPlans/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            TripGet tripGet = new TripGet(_context);
+            TripPlan tripPlan = await tripGet.GetTripById(id);
 
-            var tripPlan = await _context.TripPlans
-                .FirstOrDefaultAsync(m => m.Id == id);
             if (tripPlan == null)
             {
                 return NotFound();
@@ -60,42 +54,14 @@ namespace LogisticsAssistant.Controllers
         {
             if (ModelState.IsValid)
             {
-                Truck truck = _context.Trucks.Find(tripPlan.TruckId);
-                if (truck == null) {
-                    ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
+                TripCreate tripCreate = new TripCreate(_context);
+                string errorMessage = await tripCreate.CreateTrip(tripPlan);
+                if (errorMessage != null)
+                {
+                    ModelState.AddModelError("", errorMessage);
                     return View(tripPlan);
                 }
-                if (tripPlan.Distance <= 0)
-                {
-                    ModelState.AddModelError("Distance", "Dystans musi być większy od zera.");
-                    return View(tripPlan);
-                }
-                double nonStopDrivingInHours = (double)tripPlan.Distance / truck.Vmax;
-                double howManyBreaks = nonStopDrivingInHours / truck.RoadTime;
-                int howManyBreaksInt = (int)howManyBreaks;
-                if (howManyBreaks == howManyBreaksInt && howManyBreaksInt > 0)
-                {
-                    howManyBreaksInt -= 1;
-                }
 
-                double totalBreaksInMinutes = howManyBreaksInt * truck.BreakTime;
-                DateTime startTripTimeToEndTime = tripPlan.TripStart;
-                startTripTimeToEndTime = startTripTimeToEndTime.AddHours(nonStopDrivingInHours);
-                startTripTimeToEndTime = startTripTimeToEndTime.AddMinutes(totalBreaksInMinutes);
-                tripPlan.TripEnd = startTripTimeToEndTime;
-
-                List<TripPlan> allSaveTrips = _context.TripPlans.ToList();
-                for (int i=0; i < allSaveTrips.Count; i++)
-                {
-                    if (allSaveTrips[i].TruckId == tripPlan.TruckId && allSaveTrips[i].TripStart < tripPlan.TripEnd && allSaveTrips[i].TripEnd > tripPlan.TripStart)
-                    {
-                        ModelState.AddModelError("truckId", "Nie można zaplanować tej podróży, ponieważ koliduje ona z inną podróżą dla tej samej ciężarówki.");
-                        return View(tripPlan);
-                    }
-                }
-                tripPlan.Created = DateTime.Now;
-                _context.Add(tripPlan);
-                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(tripPlan);
@@ -104,12 +70,9 @@ namespace LogisticsAssistant.Controllers
         // GET: TripPlans/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            TripGet tripGet = new TripGet(_context);
+            TripPlan tripPlan = await tripGet.GetTripById(id);
 
-            var tripPlan = await _context.TripPlans.FindAsync(id);
             if (tripPlan == null)
             {
                 return NotFound();
@@ -131,44 +94,15 @@ namespace LogisticsAssistant.Controllers
 
             if (ModelState.IsValid)
             {
-                Truck truck = _context.Trucks.Find(tripPlan.TruckId);
-                if (truck == null)
-                {
-                    ModelState.AddModelError("TruckId", "Nie znaleziono ciężarówki o podanym ID.");
-                    return View(tripPlan);
-                }
-                if (tripPlan.Distance <= 0)
-                {
-                    ModelState.AddModelError("Distance", "Dystans musi być większy od zera.");
-                    return View(tripPlan);
-                }
-                double nonStopDrivingInHours = (double)tripPlan.Distance / truck.Vmax;
-                double howManyBreaks = nonStopDrivingInHours / truck.RoadTime;
-                int howManyBreaksInt = (int)howManyBreaks;
-                if (howManyBreaks == howManyBreaksInt && howManyBreaksInt > 0)
-                {
-                    howManyBreaksInt -= 1;
-                }
-
-                double totalBreaksInMinutes = howManyBreaksInt * truck.BreakTime;
-                DateTime startTripTimeToEndTime = tripPlan.TripStart;
-                startTripTimeToEndTime = startTripTimeToEndTime.AddHours(nonStopDrivingInHours);
-                startTripTimeToEndTime = startTripTimeToEndTime.AddMinutes(totalBreaksInMinutes);
-                tripPlan.TripEnd = startTripTimeToEndTime;
-
-                List<TripPlan> allSaveTrips = _context.TripPlans.AsNoTracking().ToList();
-                for (int i = 0; i < allSaveTrips.Count; i++)
-                {
-                    if (allSaveTrips[i].TruckId == tripPlan.TruckId && allSaveTrips[i].TripStart < tripPlan.TripEnd && allSaveTrips[i].TripEnd > tripPlan.TripStart && allSaveTrips[i].Id != tripPlan.Id)
-                    {
-                        ModelState.AddModelError("truckId", "Nie można zaplanować tej podróży, ponieważ koliduje ona z inną podróżą dla tej samej ciężarówki.");
-                        return View(tripPlan);
-                    }
-                }
                 try
                 {
-                    _context.Update(tripPlan);
-                    await _context.SaveChangesAsync();
+                    TripEdit tripEdit = new TripEdit(_context);
+                    string errorMessage = await tripEdit.EditTrip(tripPlan);
+                    if (errorMessage != null)
+                    {
+                        ModelState.AddModelError("", errorMessage);
+                        return View(tripPlan);
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -189,13 +123,9 @@ namespace LogisticsAssistant.Controllers
         // GET: TripPlans/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            TripGet tripGet = new TripGet(_context);
+            TripPlan tripPlan = await tripGet.GetTripById(id);
 
-            var tripPlan = await _context.TripPlans
-                .FirstOrDefaultAsync(m => m.Id == id);
             if (tripPlan == null)
             {
                 return NotFound();
@@ -209,13 +139,8 @@ namespace LogisticsAssistant.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var tripPlan = await _context.TripPlans.FindAsync(id);
-            if (tripPlan != null)
-            {
-                _context.TripPlans.Remove(tripPlan);
-            }
-
-            await _context.SaveChangesAsync();
+            TripDelete tripDelete = new TripDelete(_context);
+            await tripDelete.DeleteTrip(id);
             return RedirectToAction(nameof(Index));
         }
 

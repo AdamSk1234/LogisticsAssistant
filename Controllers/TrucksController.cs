@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using LogisticsAssistant.Data;
 using LogisticsAssistant.Models;
 using Microsoft.AspNetCore.Authorization;
+using LogisticsAssistant.Services;
 
 namespace LogisticsAssistant.Controllers
 {
@@ -24,19 +20,16 @@ namespace LogisticsAssistant.Controllers
         // GET: Trucks
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Trucks.ToListAsync());
+            TruckGet truckGet = new TruckGet(_context);
+            List<Truck> allTrucks = await truckGet.GetAllTrucks();
+            return View(allTrucks);
         }
 
         // GET: Trucks/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var truck = await _context.Trucks
-                .FirstOrDefaultAsync(m => m.Id == id);
+            TruckGet truckGet = new TruckGet(_context);
+            Truck truck = await truckGet.GetTruckById(id);
             if (truck == null)
             {
                 return NotFound();
@@ -60,23 +53,14 @@ namespace LogisticsAssistant.Controllers
         {
             if (ModelState.IsValid)
             {
-                if (truck.Vmax <= 0)
+                TruckCreate truckCreate = new TruckCreate(_context);
+                string errorMessage = await truckCreate.CreateTruck(truck);
+                if (errorMessage != null)
                 {
-                    ModelState.AddModelError("Vmax", "Maksymalna prędkość musi być większa od zera.");
+                    ModelState.AddModelError("", errorMessage);
                     return View(truck);
                 }
-                if (truck.BreakTime <= 0)
-                {
-                    ModelState.AddModelError("BreakTime", "Czas przerwy musi być większy od zera.");
-                    return View(truck);
-                }
-                if (truck.RoadTime <= 0)
-                {
-                    ModelState.AddModelError("RoadTime", "Czas jazdy musi być większy od zera.");
-                    return View(truck);
-                }
-                _context.Add(truck);
-                await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
             return View(truck);
@@ -85,12 +69,8 @@ namespace LogisticsAssistant.Controllers
         // GET: Trucks/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var truck = await _context.Trucks.FindAsync(id);
+            TruckGet truckGet = new TruckGet(_context);
+            Truck truck = await truckGet.GetTruckById(id);
             if (truck == null)
             {
                 return NotFound();
@@ -112,25 +92,16 @@ namespace LogisticsAssistant.Controllers
 
             if (ModelState.IsValid)
             {
-                if (truck.Vmax <= 0)
-                {
-                    ModelState.AddModelError("Vmax", "Maksymalna prędkość musi być większa od zera.");
-                    return View(truck);
-                }
-                if (truck.BreakTime <= 0)
-                {
-                    ModelState.AddModelError("BreakTime", "Czas przerwy musi być większy od zera.");
-                    return View(truck);
-                }
-                if (truck.RoadTime <= 0)
-                {
-                    ModelState.AddModelError("RoadTime", "Czas jazdy musi być większy od zera.");
-                    return View(truck);
-                }
+                
                 try
                 {
-                    _context.Update(truck);
-                    await _context.SaveChangesAsync();
+                    TruckEdit truckEdit = new TruckEdit(_context);
+                    string errorMessage = await truckEdit.EditTruck(truck);
+                    if (errorMessage != null)
+                    {
+                        ModelState.AddModelError("", errorMessage);
+                        return View(truck);
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -151,13 +122,8 @@ namespace LogisticsAssistant.Controllers
         // GET: Trucks/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var truck = await _context.Trucks
-                .FirstOrDefaultAsync(m => m.Id == id);
+            TruckGet truckGet = new TruckGet(_context);
+            Truck truck = await truckGet.GetTruckById(id);
             if (truck == null)
             {
                 return NotFound();
@@ -171,13 +137,8 @@ namespace LogisticsAssistant.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var truck = await _context.Trucks.FindAsync(id);
-            if (truck != null)
-            {
-                _context.Trucks.Remove(truck);
-            }
-
-            await _context.SaveChangesAsync();
+            TruckDelete truckDelete = new TruckDelete(_context);
+            await truckDelete.DeleteTruck(id);
             return RedirectToAction(nameof(Index));
         }
 
