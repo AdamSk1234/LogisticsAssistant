@@ -24,6 +24,12 @@ namespace LogisticsAssistant.Controllers
             List<TripPlan> allTrips = await tripGet.GetAllTrips();
             return View(allTrips);
         }
+        public async Task<IActionResult> Gantt()
+        {
+            TripGet tripGet = new TripGet(_context);
+            List<TripPlan> allTrips = await tripGet.GetAllTrips();
+            return View(allTrips);
+        }
 
         // GET: TripPlans/Details/5
         public async Task<IActionResult> Details(int? id)

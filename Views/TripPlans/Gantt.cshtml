@@ -1,0 +1,52 @@
+﻿@model List<LogisticsAssistant.Models.TripPlan>
+@{
+    ViewData["Title"] = "Gantt";
+}
+<h1>Przejazdy:</h1>
+@if (Model.Count == 0)
+{
+    <p>Brak planowanych przejazdów.</p>
+}
+else
+{
+    DateTime start = Model[0].TripStart;
+    DateTime end = Model[0].TripEnd;
+    for (int i = 0; i < Model.Count; i++)
+    {
+        if (Model[i].TripStart < start)
+        {
+            start = Model[i].TripStart;
+        }
+        if (Model[i].TripEnd > end)
+        {
+            end = Model[i].TripEnd;
+        }
+    }
+    double totalTime = (end - start).TotalMinutes;
+    <div style="display: flex; margin-bottom: 5px;">
+        <div style="width: 300px;"></div>
+        <div style="flex: 1; display: flex; justify-content: space-between;">
+            <span>@start.ToString("dd.MM.yyyy HH:mm")</span>
+            <span>@end.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+    for (int i = 0; i < Model.Count; i++)
+    {
+        double left = (Model[i].TripStart - start).TotalMinutes / totalTime * 100;
+        double width = (Model[i].TripEnd - Model[i].TripStart).TotalMinutes / totalTime * 100;
+        string leftText = left.ToString().Replace(",", ".");
+        string widthText = width.ToString().Replace(",", ".");
+        <div style="display: flex; margin-bottom: 10px;">
+            <div style="width: 300px;">
+                Ciężarówka @Model[i].TruckId
+                <br>
+                @Model[i].TripStart.ToString("dd.MM.yyyy HH:mm") - @Model[i].TripEnd.ToString("dd.MM.yyyy HH:mm")
+            </div>
+            <div style="flex: 1; position: relative; height: 40px; background-color: lightgray;">
+                <div style="position: absolute; left: @leftText%; width: @widthText%; min-width: 4px; height: 100%; background-color: black;"
+                     title="@Model[i].Description"></div>
+            </div>
+        </div>
+    }
+
+}
