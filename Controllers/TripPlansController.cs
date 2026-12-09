@@ -17,7 +17,6 @@ namespace LogisticsAssistant.Controllers
             _context = context;
         }
 
-        // GET: TripPlans
         public async Task<IActionResult> Index()
         {
             TripGet tripGet = new TripGet(_context);
@@ -31,7 +30,6 @@ namespace LogisticsAssistant.Controllers
             return View(allTrips);
         }
 
-        // GET: TripPlans/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             TripGet tripGet = new TripGet(_context);
@@ -45,15 +43,11 @@ namespace LogisticsAssistant.Controllers
             return View(tripPlan);
         }
 
-        // GET: TripPlans/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: TripPlans/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,TruckId,TripStart,Description,Distance")] TripPlan tripPlan)
@@ -73,7 +67,6 @@ namespace LogisticsAssistant.Controllers
             return View(tripPlan);
         }
 
-        // GET: TripPlans/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             TripGet tripGet = new TripGet(_context);
@@ -86,9 +79,6 @@ namespace LogisticsAssistant.Controllers
             return View(tripPlan);
         }
 
-        // POST: TripPlans/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,TruckId,TripStart,TripEnd,Created,Description,Distance")] TripPlan tripPlan)
@@ -126,7 +116,6 @@ namespace LogisticsAssistant.Controllers
             return View(tripPlan);
         }
 
-        // GET: TripPlans/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             TripGet tripGet = new TripGet(_context);
@@ -140,7 +129,6 @@ namespace LogisticsAssistant.Controllers
             return View(tripPlan);
         }
 
-        // POST: TripPlans/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
