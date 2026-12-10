@@ -1,6 +1,6 @@
 Instrukcja uruchomienia:
 1. Po sklonowaniu repozytorium należy otworzyć projekt w Visual Studio
-2. Otworzyć Package Manager Console i wpisać "Update-Database"
+2. Do uruchomienia testów jednostkowych należy sklonować repozytorium "LogisticsAssistant.Tests" do tego samego katalogu nadrzędnego, w którym znajduje się "LogisticsAssistant"
 
 Środowisko:
-.NET 8, MS SQL Server (LocalDB), Entity Framework Core 
+.NET 11, MS SQL Server (LocalDB), Entity Framework Core 
